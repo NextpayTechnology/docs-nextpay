@@ -192,14 +192,10 @@
       "Transaction": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "description": "ID numérico da venda (mantido para integrações antigas)"
-          },
           "uuid": {
             "type": "string",
             "format": "uuid",
-            "description": "Identificador público da venda (recomendado)"
+            "description": "Identificador da venda (UUID)"
           },
           "status": {
             "type": "string",
@@ -721,14 +717,10 @@
                     "sale": {
                       "type": "object",
                       "properties": {
-                        "id": {
-                          "type": "integer",
-                          "description": "ID numérico da venda (mantido para integrações antigas)"
-                        },
                         "uuid": {
                           "type": "string",
                           "format": "uuid",
-                          "description": "Identificador público da venda (recomendado)"
+                          "description": "Identificador da venda (UUID)"
                         },
                         "amount": {
                           "type": "string"
@@ -812,7 +804,6 @@
                     "value": {
                       "message": "Venda criada com sucesso",
                       "sale": {
-                        "id": 2486,
                         "uuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6",
                         "amount": "5000",
                         "status": "PENDENTE",
@@ -842,7 +833,6 @@
                     "value": {
                       "message": "Venda criada com sucesso",
                       "sale": {
-                        "id": 2489,
                         "uuid": "01a12757-3c0e-7b4d-9f21-6a8e0c5d2b47",
                         "amount": "2000",
                         "status": "PAGO",
@@ -871,7 +861,6 @@
                     "value": {
                       "message": "Venda criada com sucesso",
                       "sale": {
-                        "id": 2490,
                         "uuid": "01a1275a-1f7c-7e02-8c3b-4d9a7e6f1c08",
                         "amount": "2000",
                         "status": "RECUSADO",
@@ -932,10 +921,10 @@
         }
       }
     },
-    "/api/transactions/{id}": {
+    "/api/transactions/{uuid}": {
       "get": {
         "summary": "Buscar Transação",
-        "description": "Recupera os detalhes de uma transação específica usando o uuid da venda (ou o ID numérico, mantido para integrações antigas)",
+        "description": "Recupera os detalhes de uma transação específica usando o uuid da venda, devolvido na criação",
         "operationId": "getTransaction",
         "tags": [
           "Transactions"
@@ -948,10 +937,10 @@
         ],
         "parameters": [
           {
-            "name": "id",
+            "name": "uuid",
             "in": "path",
             "required": true,
-            "description": "uuid da venda (recomendado) ou ID numérico",
+            "description": "uuid da venda",
             "schema": {
               "type": "string",
               "example": "01a1271c-a9a6-721f-938f-1bb03082bbb6"
@@ -970,7 +959,7 @@
             }
           },
           "400": {
-            "description": "ID inválido",
+            "description": "ID inválido: o valor não é um uuid",
             "content": {
               "application/json": {
                 "schema": {
@@ -989,18 +978,8 @@
               }
             }
           },
-          "403": {
-            "description": "Acesso negado",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
-            "description": "Transação não encontrada",
+            "description": "Venda não encontrada (inclusive quando pertence a outra conta)",
             "content": {
               "application/json": {
                 "schema": {
