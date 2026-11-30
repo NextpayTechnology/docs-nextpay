@@ -13,6 +13,14 @@ O InnfraTech Gateway oferece duas formas de receber notificações sobre mudanç
   duas notificações — com formatos e cabeçalhos diferentes.
 </Info>
 
+<Warning>
+  **Mudança em 27/11/2026:** as notificações de venda não trazem mais `id`,
+  `userId` nem `transactionId`, e os itens perderam `id` e `saleId` (agora vem
+  `saleUuid`). Identifique a venda pelo `uuid` devolvido na criação. O valor do
+  `X-InnfraTech-Event-Id` também mudou, porque passou a ser calculado a partir do
+  `uuid`. As notificações de **saque** não mudaram.
+</Warning>
+
 ## Diferenças entre Webhook e Postback
 
 <CardGroup cols={2}>
@@ -61,6 +69,9 @@ que seu servidor decide o que fazer.
   Os eventos de carrinho **não são ativados automaticamente**, nem mesmo em
   webhooks antigos que recebiam tudo. Marque-os no painel se quiser recebê-los —
   a ideia é não mandar tráfego que seu servidor não espera.
+
+  Quando o carrinho vira venda, o payload traz o `uuid` dela em `saleUuid`
+  (antes de 27/11/2026, era o número em `saleId`).
 </Note>
 
 ### Cabeçalhos de toda entrega
@@ -114,9 +125,19 @@ Exemplos completos de validação, em Node e PHP, estão no painel em
 | `5xx`, falha de rede ou timeout | Até **3 tentativas**, com espera crescente |
 | Sem resposta em **10 segundos** | Abortamos a tentativa e reagendamos |
 
-O `X-InnfraTech-Event-Id` é **estável por fato**: `sale.paid` da venda 42 tem
-sempre o mesmo id, em qualquer tentativa ou reenvio. "Venda pendente" e "venda
-paga" da mesma venda são fatos diferentes, com ids diferentes.
+O `X-InnfraTech-Event-Id` é **estável por fato**: `sale.paid` da venda
+`01a1271c-a9a6-721f-938f-1bb03082bbb6` tem sempre o mesmo id, em qualquer tentativa ou
+reenvio. "Venda pendente" e "venda paga" da mesma venda são fatos diferentes,
+com ids diferentes.
+
+```
+eventId = "evt_" + primeiros 24 caracteres hex de SHA256("<evento>:<uuid>:<status>")
+```
+
+<Note>
+  Até 26/11/2026 o cálculo usava o `id` numérico da venda. Por isso, um mesmo
+  fato notificado antes e depois dessa data chega com `Event-Id` diferente.
+</Note>
 
 <Warning>
   Guarde os ids já processados. Sem deduplicação, um reenvio faz seu sistema
@@ -157,9 +178,7 @@ O webhook permanente envia um payload com os seguintes campos:
 
 ```json
 {
-  "id": 789,
   "uuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6",
-  "userId": 1,
   "amount": "29900",
   "date": "2025-02-10T15:30:00.000Z",
   "status": "PAGO",
@@ -174,32 +193,28 @@ O webhook permanente envia um payload com os seguintes campos:
   "fee": 0,
   "saleItems": [
     {
-      "id": 789,
-      "saleId": 789,
-      "saleUuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6",
       "title": "Curso de Programação",
       "unitPrice": "29900",
       "quantity": 1,
-      "tangible": false
+      "tangible": false,
+      "saleUuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6"
     }
   ],
-  "transactionId": 789,
+  "utmSource": "instagram",
+  "utmMedium": "social",
+  "utmCampaign": "lancamento",
+  "utmTerm": null,
+  "utmContent": null,
+  "src": null,
+  "sck": null,
   "type": "TRANSACTION"
 }
 ```
 
 ### Campos do Webhook Permanente
 
-<ParamField body="id" type="integer" required>
-  ID numérico da transação (Sale ID), mantido para integrações antigas
-</ParamField>
-
 <ParamField body="uuid" type="string" required>
-  Identificador público da transação (UUID). O mesmo `sale.uuid` devolvido na criação — use-o para casar a notificação com a venda
-</ParamField>
-
-<ParamField body="userId" type="integer" required>
-  ID do usuário (vendedor)
+  Identificador da transação (UUID). O mesmo `sale.uuid` devolvido na criação — use-o para casar a notificação com a venda
 </ParamField>
 
 <ParamField body="amount" type="string" required>
@@ -254,18 +269,6 @@ O webhook permanente envia um payload com os seguintes campos:
   Lista de itens da transação
 </ParamField>
 
-<ParamField body="saleItems[].id" type="integer" required>
-  ID do item
-</ParamField>
-
-<ParamField body="saleItems[].saleId" type="integer" required>
-  ID numérico da venda (mesmo que `id`)
-</ParamField>
-
-<ParamField body="saleItems[].saleUuid" type="string" required>
-  Identificador público da venda (mesmo que `uuid`)
-</ParamField>
-
 <ParamField body="saleItems[].title" type="string" required>
   Título do produto
 </ParamField>
@@ -282,8 +285,36 @@ O webhook permanente envia um payload com os seguintes campos:
   Se o item é físico (`true`) ou digital (`false`)
 </ParamField>
 
-<ParamField body="transactionId" type="integer" required>
-  ID da transação (mesmo que `id`). **Apenas no webhook permanente.**
+<ParamField body="saleItems[].saleUuid" type="string" required>
+  `uuid` da venda (mesmo valor do campo `uuid`)
+</ParamField>
+
+<ParamField body="utmSource" type="string">
+  Origem da campanha (UTM Source) registrada na venda. `null` quando não houver. Os campos de UTM, `src` e `sck` vêm **apenas no webhook permanente.**
+</ParamField>
+
+<ParamField body="utmMedium" type="string">
+  Meio da campanha (UTM Medium). `null` quando não houver
+</ParamField>
+
+<ParamField body="utmCampaign" type="string">
+  Nome da campanha (UTM Campaign). `null` quando não houver
+</ParamField>
+
+<ParamField body="utmTerm" type="string">
+  Termo da campanha (UTM Term). `null` quando não houver
+</ParamField>
+
+<ParamField body="utmContent" type="string">
+  Conteúdo da campanha (UTM Content). `null` quando não houver
+</ParamField>
+
+<ParamField body="src" type="string">
+  Fonte personalizada. `null` quando não houver
+</ParamField>
+
+<ParamField body="sck" type="string">
+  Código de campanha personalizado. `null` quando não houver
 </ParamField>
 
 <ParamField body="type" type="string" required>
@@ -419,9 +450,7 @@ O postback por transação envia um payload com os seguintes campos:
 
 ```json
 {
-  "id": 789,
   "uuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6",
-  "userId": 1,
   "amount": "29900",
   "date": "2025-02-10T15:30:00.000Z",
   "status": "PAGO",
@@ -435,13 +464,11 @@ O postback por transação envia um payload com os seguintes campos:
   "shipping": null,
   "saleItems": [
     {
-      "id": 789,
-      "saleId": 789,
-      "saleUuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6",
       "title": "Curso de Programação",
       "unitPrice": "29900",
       "quantity": 1,
-      "tangible": false
+      "tangible": false,
+      "saleUuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6"
     }
   ],
   "externalTransactionId": "103693454"
@@ -450,16 +477,8 @@ O postback por transação envia um payload com os seguintes campos:
 
 ### Campos do Postback por Transação
 
-<ParamField body="id" type="integer" required>
-  ID numérico da transação (Sale ID), mantido para integrações antigas
-</ParamField>
-
 <ParamField body="uuid" type="string" required>
-  Identificador público da transação (UUID), o mesmo `sale.uuid` devolvido na criação
-</ParamField>
-
-<ParamField body="userId" type="integer" required>
-  ID do usuário (vendedor)
+  Identificador da transação (UUID), o mesmo `sale.uuid` devolvido na criação
 </ParamField>
 
 <ParamField body="amount" type="string" required>
@@ -507,7 +526,7 @@ O postback por transação envia um payload com os seguintes campos:
 </ParamField>
 
 <ParamField body="saleItems" type="array" required>
-  Lista de itens da transação. Cada item traz `saleId` e `saleUuid` da venda
+  Lista de itens da transação, no mesmo formato do webhook permanente: `title`, `unitPrice`, `quantity`, `tangible` e `saleUuid`
 </ParamField>
 
 <ParamField body="externalTransactionId" type="string" required>
@@ -518,9 +537,7 @@ O postback por transação envia um payload com os seguintes campos:
 
 | Campo | Webhook Permanente | Postback por Transação |
 |-------|-------------------|----------------------|
-| `id` | ✅ | ✅ |
 | `uuid` | ✅ | ✅ |
-| `userId` | ✅ | ✅ |
 | `amount` | ✅ | ✅ |
 | `date` | ✅ | ✅ |
 | `status` | ✅ | ✅ |
@@ -534,7 +551,7 @@ O postback por transação envia um payload com os seguintes campos:
 | `shipping` | ✅ | ✅ |
 | `saleItems` | ✅ | ✅ |
 | `fee` | ✅ | ❌ |
-| `transactionId` | ✅ | ❌ |
+| `utmSource`, `utmMedium`, `utmCampaign`, `utmTerm`, `utmContent`, `src`, `sck` | ✅ | ❌ |
 | `type` | ✅ (`"TRANSACTION"`) | ❌ |
 | `externalTransactionId` | ❌ | ✅ |
 | **Assinatura HMAC** | ✅ (`X-InnfraTech-Signature`) | ✅ (`X-Signature`) |
@@ -560,7 +577,7 @@ há endpoint nem formato separado. O que muda é o `paymentMethod`, que vem como
 `PIX_AUTOMATICO`.
 
 <Info>
-  **Cada ciclo é uma transação nova**, com seu próprio `id`. Se um cliente
+  **Cada ciclo é uma transação nova**, com seu próprio `uuid`. Se um cliente
   assina em janeiro e você cobra mensalmente, em março você já recebeu três
   notificações independentes — não uma atualização da mesma transação.
 </Info>
@@ -630,7 +647,7 @@ app.post('/webhook/transacao', (req, res) => {
   
   // Processar notificação
   console.log('Transação atualizada:', {
-    id: payload.id,
+    uuid: payload.uuid,
     status: payload.status,
     amount: payload.amount
   });
@@ -676,7 +693,7 @@ app.post('/webhook/permanente',
 
     const payload = JSON.parse(corpoBruto);
     if (evento === 'sale.paid') {
-      console.log('Liberar produto da venda', payload.id);
+      console.log('Liberar produto da venda', payload.uuid);
     }
   });
 
@@ -722,7 +739,7 @@ def webhook_transacao():
         return jsonify({'error': 'Assinatura inválida'}), 401
     
     # Processar notificação
-    print(f"Transação atualizada: {payload['id']} - {payload['status']}")
+    print(f"Transação atualizada: {payload['uuid']} - {payload['status']}")
     
     return jsonify({'success': True}), 200
 
@@ -757,7 +774,7 @@ def webhook_permanente():
 
     payload = json.loads(corpo_bruto)
     if evento == 'sale.paid':
-        print(f"Liberar produto da venda {payload['id']}")
+        print(f"Liberar produto da venda {payload['uuid']}")
 
     return jsonify({'success': True}), 200
 

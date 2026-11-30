@@ -5,11 +5,14 @@ description: Estrutura dos objetos retornados pelas APIs de transações
 
 ## Objeto Transaction (Buscar Transação)
 
-Retornado pelo endpoint `GET /api/transactions/{id}`:
+Retornado pelo endpoint `GET /api/transactions/{uuid}`:
+
+<Warning>
+  **Mudança em 27/11/2026:** a venda não tem mais `id` numérico. Os objetos abaixo trazem só o `uuid`, e os itens também deixaram de ter `id`.
+</Warning>
 
 ```json
 {
-  "id": 12345,
   "uuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6",
   "status": "PAGO",
   "amount": 10000,
@@ -27,7 +30,6 @@ Retornado pelo endpoint `GET /api/transactions/{id}`:
   },
   "items": [
     {
-      "id": 1,
       "title": "Produto de Teste",
       "unitPrice": 10000,
       "quantity": 1,
@@ -46,12 +48,8 @@ Retornado pelo endpoint `GET /api/transactions/{id}`:
 
 ### Campos
 
-<ParamField body="id" type="integer" required>
-  ID numérico da transação (mantido para integrações antigas)
-</ParamField>
-
 <ParamField body="uuid" type="string" required>
-  Identificador público da transação (UUID). É o identificador recomendado para consultas e para casar webhooks
+  Identificador da transação (UUID). É com ele que você consulta a venda e casa os webhooks
 </ParamField>
 
 <ParamField body="status" type="string" required>
@@ -91,7 +89,7 @@ Retornado pelo endpoint `GET /api/transactions/{id}`:
 </ParamField>
 
 <ParamField body="items" type="array" required>
-  Lista de itens da transação
+  Lista de itens da transação. Cada item traz `title`, `unitPrice`, `quantity` e `tangible`
 </ParamField>
 
 <ParamField body="pixKey" type="string">
@@ -130,7 +128,6 @@ Retornado pelo endpoint `POST /api/sales`:
 {
   "message": "Venda criada com sucesso",
   "sale": {
-    "id": 2486,
     "uuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6",
     "amount": "5000",
     "status": "PENDENTE",
@@ -158,12 +155,8 @@ Retornado pelo endpoint `POST /api/sales`:
 
 ### Campos do Sale
 
-<ParamField body="id" type="integer" required>
-  ID numérico da venda criada (mantido para integrações antigas)
-</ParamField>
-
 <ParamField body="uuid" type="string" required>
-  Identificador público da venda (UUID). Use-o para consultar a venda e casar os webhooks
+  Identificador da venda (UUID). Use-o para consultar a venda e casar os webhooks
 </ParamField>
 
 <ParamField body="status" type="string" required>

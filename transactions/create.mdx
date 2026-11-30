@@ -295,8 +295,12 @@ Este endpoint requer autenticação via API Keys:
 </ParamField>
 
 <Note>
-  A resposta traz `sale.uuid`, o identificador público da venda (UUID). Guarde e use o `uuid` para consultar a venda em [Buscar Transação](/transactions/get) e para casar os webhooks. O `sale.id` numérico continua presente para integrações antigas.
+  A resposta traz `sale.uuid`, o identificador da venda (UUID). Guarde o `uuid`: é com ele que você consulta a venda em [Buscar Transação](/transactions/get) e casa os [webhooks](/transactions/webhooks).
 </Note>
+
+<Warning>
+  **Mudança em 27/11/2026:** a venda não tem mais `id` numérico em nenhuma resposta, webhook ou postback. Integrações que usavam o número precisam passar a usar o `uuid` devolvido na criação da venda.
+</Warning>
 
 <ResponseExample>
 
@@ -304,7 +308,6 @@ Este endpoint requer autenticação via API Keys:
 {
   "message": "Venda criada com sucesso",
   "sale": {
-    "id": 2486,
     "uuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6",
     "amount": "5000",
     "status": "PENDENTE",
@@ -336,7 +339,6 @@ Este endpoint requer autenticação via API Keys:
 {
   "message": "Venda criada com sucesso",
   "sale": {
-    "id": 2489,
     "uuid": "01a12757-3c0e-7b4d-9f21-6a8e0c5d2b47",
     "amount": "2000",
     "status": "PAGO",
@@ -367,7 +369,6 @@ Este endpoint requer autenticação via API Keys:
 {
   "message": "Venda criada com sucesso",
   "sale": {
-    "id": 2490,
     "uuid": "01a1275a-1f7c-7e02-8c3b-4d9a7e6f1c08",
     "amount": "2000",
     "status": "RECUSADO",
@@ -398,7 +399,6 @@ Este endpoint requer autenticação via API Keys:
 {
   "message": "Venda criada com sucesso",
   "sale": {
-    "id": 2491,
     "uuid": "01a1275d-8b2e-7c41-a6d0-3f5e9b1c7a24",
     "amount": "8500",
     "status": "PAGO",
@@ -429,7 +429,6 @@ Este endpoint requer autenticação via API Keys:
 {
   "message": "Venda criada com sucesso",
   "sale": {
-    "id": 2492,
     "uuid": "01a12761-4d9f-7a13-b2c8-9e0f6a3d5b71",
     "amount": "45000",
     "status": "PENDENTE",
@@ -462,7 +461,6 @@ Este endpoint requer autenticação via API Keys:
 {
   "message": "Venda criada com sucesso",
   "sale": {
-    "id": 2493,
     "uuid": "01a12764-0a6b-7f58-8d14-c2b7e5a9f306",
     "amount": "4990",
     "status": "PENDENTE",

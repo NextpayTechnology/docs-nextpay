@@ -1,12 +1,12 @@
 ---
 title: "Buscar Transação"
 description: "Recupere os detalhes de uma transação específica usando o uuid da venda"
-api: "GET https://api.innfratech.com/api/transactions/{id}"
+api: "GET https://api.innfratech.com/api/transactions/{uuid}"
 ---
 
-Recupera os detalhes de uma transação específica usando o `uuid` da venda (ou o `id` numérico, mantido para integrações antigas).
+Recupera os detalhes de uma transação específica usando o `uuid` da venda, o mesmo devolvido em `sale.uuid` na [criação da transação](/transactions/create).
 
-<Endpoint method="get" url="/api/transactions/{id}" />
+<Endpoint method="get" url="/api/transactions/{uuid}" />
 
 ## Autenticação
 
@@ -22,13 +22,13 @@ Este endpoint requer autenticação via API Keys:
 
 ## Parâmetros
 
-<ParamField path="id" type="string" required>
-  `uuid` da venda (recomendado), como `01a1271c-a9a6-721f-938f-1bb03082bbb6`. O `id` numérico também é aceito, para integrações antigas.
+<ParamField path="uuid" type="string" required>
+  `uuid` da venda, como `01a1271c-a9a6-721f-938f-1bb03082bbb6`
 </ParamField>
 
-<Note>
-  Prefira o `uuid`: ele é o identificador público da venda e não revela informação sequencial. O `id` numérico continua aceito e devolvido para não quebrar integrações existentes.
-</Note>
+<Warning>
+  **Mudança em 27/11/2026:** a venda não tem mais `id` numérico. Este endpoint aceita só o `uuid`; um número no lugar dele responde `400`. Se a sua integração guardava o `id`, passe a usar o `uuid` devolvido na criação da venda.
+</Warning>
 
 ## Exemplo de Requisição
 
@@ -44,12 +44,8 @@ curl -X GET https://api.innfratech.com/api/transactions/01a1271c-a9a6-721f-938f-
 
 ## Resposta de Sucesso
 
-<ResponseField name="id" type="integer">
-  ID numérico da venda (mantido para integrações antigas)
-</ResponseField>
-
 <ResponseField name="uuid" type="string">
-  Identificador público da venda (UUID). Use este para consultar e referenciar a venda
+  Identificador da venda (UUID)
 </ResponseField>
 
 <ResponseField name="status" type="string">
@@ -108,10 +104,6 @@ curl -X GET https://api.innfratech.com/api/transactions/01a1271c-a9a6-721f-938f-
   Lista de itens da transação
 </ResponseField>
 
-<ResponseField name="items[].id" type="integer">
-  ID do item
-</ResponseField>
-
 <ResponseField name="items[].title" type="string">
   Nome do produto
 </ResponseField>
@@ -162,7 +154,6 @@ curl -X GET https://api.innfratech.com/api/transactions/01a1271c-a9a6-721f-938f-
 
 ```json Success - 200 OK
 {
-  "id": 12345,
   "uuid": "01a1271c-a9a6-721f-938f-1bb03082bbb6",
   "status": "PAGO",
   "amount": 10000,
@@ -180,7 +171,6 @@ curl -X GET https://api.innfratech.com/api/transactions/01a1271c-a9a6-721f-938f-
   },
   "items": [
     {
-      "id": 1,
       "title": "Produto de Teste",
       "unitPrice": 10000,
       "quantity": 1,
@@ -203,14 +193,14 @@ curl -X GET https://api.innfratech.com/api/transactions/01a1271c-a9a6-721f-938f-
 
 ### 400 Bad Request
 
-ID inválido (nem `uuid` nem número).
+O valor informado não é um `uuid` (vale também para o antigo `id` numérico).
 
 <ResponseExample>
 
 ```json Error - 400 Bad Request
 {
-  "message": "ID inválido",
-  "error": "O ID da venda deve ser o uuid ou um número válido"
+  "error": "ID inválido",
+  "message": "O ID da venda deve ser o uuid retornado na criação da venda"
 }
 ```
 
@@ -231,31 +221,16 @@ Não autorizado - Chaves de API inválidas ou ausentes.
 
 </ResponseExample>
 
-### 403 Forbidden
-
-Acesso negado - Venda não pertence ao usuário autenticado.
-
-<ResponseExample>
-
-```json Error - 403 Forbidden
-{
-  "message": "Acesso negado",
-  "error": "Esta transação não pertence à sua conta"
-}
-```
-
-</ResponseExample>
-
 ### 404 Not Found
 
-Venda não encontrada.
+Venda não encontrada. A resposta é a mesma quando a venda existe mas pertence a outra conta.
 
 <ResponseExample>
 
 ```json Error - 404 Not Found
 {
-  "message": "Transação não encontrada",
-  "error": "A transação com o ID informado não existe"
+  "error": "Venda não encontrada",
+  "message": "Venda com ID 01a1271c-a9a6-721f-938f-1bb03082bbb6 não foi encontrada"
 }
 ```
 
@@ -269,8 +244,8 @@ Erro interno do servidor.
 
 ```json Error - 500 Internal Server Error
 {
-  "message": "Erro interno do servidor",
-  "error": "Falha ao buscar transação. Tente novamente mais tarde."
+  "error": "Erro interno do servidor",
+  "message": "Ocorreu um erro ao processar sua solicitação"
 }
 ```
 
