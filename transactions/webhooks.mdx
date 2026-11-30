@@ -558,7 +558,30 @@ O postback por transação envia um payload com os seguintes campos:
 
 ## Quando as Notificações São Enviadas
 
-As notificações são enviadas quando a transação muda para um **status final**:
+Webhook e postback seguem regras diferentes.
+
+### Webhook permanente
+
+Dispara a cada mudança de status que tenha evento correspondente, **inclusive
+na criação da venda**. Você só recebe os eventos que marcou no painel.
+
+| Status da venda | Evento |
+| --- | --- |
+| `PENDENTE`, `EM_PROCESSAMENTO` | `sale.pending` |
+| `PAGO` | `sale.paid` |
+| `RECUSADO`, `FALHA` | `sale.refused` |
+| `CANCELADO` | `sale.canceled` |
+| `ESTORNADO` | `sale.refunded` |
+| `CHARGEBACK`, `MED` | `sale.chargeback` |
+
+<Info>
+  A venda notifica já ao nascer: um PIX ou boleto recém-criado gera
+  `sale.pending` na hora, sem depender do aviso da adquirente.
+</Info>
+
+### Postback por transação
+
+É enviado só quando a venda chega a um **status final**:
 
 - `PAGO` - Pagamento confirmado
 - `CANCELADO` - Transação cancelada
@@ -568,7 +591,7 @@ As notificações são enviadas quando a transação muda para um **status final
 - `CHARGEBACK` - Chargeback identificado (cartão)
 - `MED` - Mediação PIX iniciada
 
-**Nota:** Status intermediários como `PENDENTE` e `EM_PROCESSAMENTO` não geram notificações.
+**Nota:** `PENDENTE` e `EM_PROCESSAMENTO` não geram postback.
 
 ## PIX Automático (assinaturas)
 
