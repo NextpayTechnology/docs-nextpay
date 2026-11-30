@@ -575,8 +575,14 @@ na criação da venda**. Você só recebe os eventos que marcou no painel.
 | `CHARGEBACK`, `MED` | `sale.chargeback` |
 
 <Info>
-  A venda notifica já ao nascer: um PIX ou boleto recém-criado gera
-  `sale.pending` na hora, sem depender do aviso da adquirente.
+  A venda notifica logo após a criação, sem depender do aviso da adquirente:
+
+  - PIX ou boleto recém-criado gera `sale.pending`
+  - Cartão aprovado gera `sale.paid`, e cartão recusado gera `sale.refused`
+  - Cartão em autenticação 3DS (`EM_PROCESSAMENTO`) gera `sale.pending`
+
+  O `sale.paid` da venda aprovada pode chegar alguns segundos depois, porque
+  passa por uma fila de processamento.
 </Info>
 
 ### Postback por transação
