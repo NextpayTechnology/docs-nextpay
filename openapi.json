@@ -463,7 +463,7 @@
                       "USDT",
                       "USDC"
                     ],
-                    "description": "Método de pagamento. SPEI, OXXO, USD_TRANSFER, EUR_TRANSFER, USDT e USDC cobram na moeda do comprador e precisam estar liberados para a conta"
+                    "description": "Método de pagamento. SPEI, OXXO, USD_TRANSFER, EUR_TRANSFER, USDT e USDC cobram na moeda do comprador. USDC depende de liberação do suporte"
                   },
                   "cotacao": {
                     "type": "string",
