@@ -1,6 +1,7 @@
 ---
 title: "Model Context Protocol (MCP)"
 description: "Conecte a documentação da NextPay Gateway API a ferramentas de IA com nosso servidor MCP hospedado"
+canonical: "https://docs.nextpagamentos.com.br/llm-mcp/mcp"
 ---
 
 Conecte a documentação e endpoints da API NextPay Gateway a ferramentas de IA através do nosso servidor MCP (Model Context Protocol) hospedado.
@@ -31,7 +32,7 @@ O servidor MCP do NextPagamentos está disponível publicamente na seguinte URL:
 <CodeGroup>
 
 ```text URL do servidor MCP
-https://nextpagamentos.mintlify.app/mcp
+https://docs.nextpagamentos.com.br/mcp
 ```
 
 </CodeGroup>
@@ -56,7 +57,7 @@ Para usar o servidor MCP da NextPay Gateway em suas ferramentas de IA favoritas,
     2. Selecione **Add custom connector**
     3. Adicione o servidor MCP da NextPay:
        - **Name**: `NextPay Gateway`
-       - **URL**: `https://nextpagamentos.mintlify.app/mcp`
+       - **URL**: `https://docs.nextpagamentos.com.br/mcp`
     4. Selecione **Add**
 
     ### Usar no chat
@@ -75,7 +76,7 @@ Para usar o servidor MCP da NextPay Gateway em suas ferramentas de IA favoritas,
     Execute o seguinte comando para adicionar o servidor MCP da NextPay:
 
     ```bash
-    claude mcp add --transport http NextPayGateway https://nextpagamentos.mintlify.app/mcp
+    claude mcp add --transport http NextPayGateway https://docs.nextpagamentos.com.br/mcp
     ```
 
     ### Testar a conexão
@@ -100,7 +101,7 @@ Para usar o servidor MCP da NextPay Gateway em suas ferramentas de IA favoritas,
     {
       "mcpServers": {
         "NextPayGateway": {
-          "url": "https://nextpagamentos.mintlify.app/mcp"
+          "url": "https://docs.nextpagamentos.com.br/mcp"
         }
       }
     }
@@ -125,7 +126,7 @@ Para usar o servidor MCP da NextPay Gateway em suas ferramentas de IA favoritas,
       "servers": {
         "NextPayGateway": {
           "type": "http",
-          "url": "https://nextpagamentos.mintlify.app/mcp"
+          "url": "https://docs.nextpagamentos.com.br/mcp"
         }
       }
     }
