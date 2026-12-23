@@ -228,7 +228,13 @@
               "BOLETO",
               "PIX",
               "PIX_AUTOMATICO",
-              "TRANSFER"
+              "TRANSFER",
+              "SPEI",
+              "OXXO",
+              "USD_TRANSFER",
+              "EUR_TRANSFER",
+              "USDT",
+              "USDC"
             ]
           },
           "date": {
@@ -241,6 +247,9 @@
           },
           "customer": {
             "$ref": "#/components/schemas/Customer"
+          },
+          "international": {
+            "$ref": "#/components/schemas/International"
           }
         }
       },
@@ -255,6 +264,95 @@
           },
           "errorType": {
             "type": "string"
+          }
+        }
+      },
+      "International": {
+        "type": "object",
+        "nullable": true,
+        "description": "Como pagar em outra moeda. Só nos métodos SPEI, OXXO, USD_TRANSFER, EUR_TRANSFER, USDT e USDC; os dados para pagar mudam com o método.",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Moeda da cobrança",
+            "enum": [
+              "MXN",
+              "USD",
+              "EUR",
+              "USDT",
+              "USDC"
+            ]
+          },
+          "amountDecimal": {
+            "type": "string",
+            "description": "Valor exato que o comprador paga, com as casas decimais",
+            "example": "705.15"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "Prazo para pagar",
+            "format": "date-time",
+            "nullable": true
+          },
+          "clabe": {
+            "type": "string",
+            "description": "SPEI: conta de 18 dígitos"
+          },
+          "bank": {
+            "type": "string",
+            "description": "SPEI, dólar e euro: nome do banco",
+            "nullable": true
+          },
+          "beneficiary": {
+            "type": "string",
+            "description": "SPEI, dólar e euro: titular da conta",
+            "nullable": true
+          },
+          "reference": {
+            "type": "string",
+            "description": "SPEI e OXXO: referência do pagamento",
+            "nullable": true
+          },
+          "barcode": {
+            "type": "string",
+            "description": "OXXO: dígitos do código de barras",
+            "nullable": true
+          },
+          "swift": {
+            "type": "string",
+            "description": "Dólar e euro: código SWIFT/BIC"
+          },
+          "iban": {
+            "type": "string",
+            "description": "Euro: IBAN"
+          },
+          "accountNumber": {
+            "type": "string",
+            "description": "Dólar: número da conta"
+          },
+          "routingNumber": {
+            "type": "string",
+            "description": "Dólar: código ABA"
+          },
+          "address": {
+            "type": "string",
+            "description": "USDT e USDC: endereço de depósito"
+          },
+          "network": {
+            "type": "string",
+            "description": "USDT e USDC: rede do depósito",
+            "enum": [
+              "TRON",
+              "SOLANA"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "description": "USDT e USDC: moeda a depositar",
+            "enum": [
+              "USDT",
+              "USDC"
+            ]
           }
         }
       }
@@ -321,7 +419,7 @@
     "/api/sales": {
       "post": {
         "summary": "Criar Transação",
-        "description": "Crie uma nova transação (venda) na plataforma usando PIX, Cartão de Crédito, Cartão de Débito ou Boleto",
+        "description": "Crie uma nova transação (venda) na plataforma usando PIX, Cartão de Crédito, Cartão de Débito, Boleto ou um dos métodos em outra moeda",
         "operationId": "createSale",
         "tags": [
           "Transactions"
@@ -347,7 +445,7 @@
                 "properties": {
                   "amount": {
                     "type": "integer",
-                    "description": "Valor da transação em centavos (ex: 10000 = R$ 100,00)"
+                    "description": "Valor da transação em centavos (ex: 10000 = R$ 100,00). Sempre em reais, inclusive nas vendas em outras moedas"
                   },
                   "paymentMethod": {
                     "type": "string",
@@ -357,9 +455,19 @@
                       "BOLETO",
                       "PIX",
                       "PIX_AUTOMATICO",
-                      "TRANSFER"
+                      "TRANSFER",
+                      "SPEI",
+                      "OXXO",
+                      "USD_TRANSFER",
+                      "EUR_TRANSFER",
+                      "USDT",
+                      "USDC"
                     ],
-                    "description": "Método de pagamento"
+                    "description": "Método de pagamento. SPEI, OXXO, USD_TRANSFER, EUR_TRANSFER, USDT e USDC cobram na moeda do comprador e precisam estar liberados para a conta"
+                  },
+                  "cotacao": {
+                    "type": "string",
+                    "description": "Token de POST /api/public/cambio/cotacao, para cobrar o preço que o comprador já viu. Só nos métodos em outra moeda; sem ele, a venda usa o câmbio do momento"
                   },
                   "customer": {
                     "$ref": "#/components/schemas/Customer"
@@ -698,6 +806,26 @@
                     },
                     "postbackUrl": "https://seupostbackurl.com.br/webhook/transacao"
                   }
+                },
+                "outra_moeda_spei": {
+                  "summary": "Outra moeda - SPEI (México)",
+                  "value": {
+                    "amount": 20000,
+                    "paymentMethod": "SPEI",
+                    "customer": {
+                      "name": "María López",
+                      "email": "maria.lopez@example.com"
+                    },
+                    "items": [
+                      {
+                        "title": "Curso de Fotografía",
+                        "unitPrice": 20000,
+                        "quantity": 1,
+                        "tangible": false
+                      }
+                    ],
+                    "postbackUrl": "https://seupostbackurl.com.br/webhook/transacao"
+                  }
                 }
               }
             }
@@ -783,6 +911,9 @@
                                   "type": "string"
                                 }
                               }
+                            },
+                            "international": {
+                              "$ref": "#/components/schemas/International"
                             }
                           }
                         },
@@ -883,6 +1014,39 @@
                         "createdAt": "2025-12-20T16:22:43.336Z"
                       }
                     }
+                  },
+                  "spei_pendente": {
+                    "summary": "SPEI Pendente",
+                    "value": {
+                      "message": "Venda criada com sucesso",
+                      "sale": {
+                        "uuid": "01a4b7e2-5c19-7d30-9a46-7f2e8b0c6d13",
+                        "amount": "20000",
+                        "status": "PENDENTE",
+                        "paymentMethod": "SPEI",
+                        "customer": {
+                          "name": "María López",
+                          "email": "maria.lopez@example.com",
+                          "document": null,
+                          "phone": null
+                        },
+                        "payment": {
+                          "method": "SPEI",
+                          "installments": null,
+                          "international": {
+                            "currency": "MXN",
+                            "amountDecimal": "705.15",
+                            "expiresAt": "2026-12-24T15:48:23.932Z",
+                            "clabe": "646180157000000004",
+                            "bank": "STP",
+                            "beneficiary": "Nome do titular da conta",
+                            "reference": "REF123456"
+                          }
+                        },
+                        "shipping": null,
+                        "createdAt": "2026-12-23T15:48:23.932Z"
+                      }
+                    }
                   }
                 }
               }
@@ -908,12 +1072,212 @@
               }
             }
           },
+          "409": {
+            "description": "Cotação vencida ou de outro valor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "A cotação expirou. Confira o novo valor antes de pagar.",
+                  "code": "COTACAO_EXPIRADA"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Erro interno do servidor",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Câmbio indisponível no momento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Cotação indisponível no momento. Tente de novo em instantes.",
+                  "code": "COTACAO_INDISPONIVEL"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/cambio/cotacao": {
+      "post": {
+        "summary": "Cotar em Outra Moeda",
+        "description": "Devolve o preço da venda na moeda do comprador e um token que garante esse preço por 10 minutos. Não pede chave de API. Limite: 100 requisições por minuto por IP.",
+        "operationId": "quoteCurrency",
+        "tags": [
+          "Transactions"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "metodo",
+                  "valorCentavosBRL"
+                ],
+                "properties": {
+                  "metodo": {
+                    "type": "string",
+                    "enum": [
+                      "SPEI",
+                      "OXXO",
+                      "USD_TRANSFER",
+                      "EUR_TRANSFER",
+                      "USDT",
+                      "USDC"
+                    ],
+                    "description": "Método de pagamento em outra moeda"
+                  },
+                  "valorCentavosBRL": {
+                    "type": "integer",
+                    "description": "Valor da venda em centavos de real"
+                  }
+                }
+              },
+              "example": {
+                "metodo": "SPEI",
+                "valorCentavosBRL": 20000
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cotação travada por 10 minutos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "description": "Envie em cotacao, ao criar a venda"
+                    },
+                    "metodo": {
+                      "type": "string"
+                    },
+                    "moeda": {
+                      "type": "string",
+                      "description": "Moeda do comprador"
+                    },
+                    "valorCentavosBRL": {
+                      "type": "integer"
+                    },
+                    "valorCentavos": {
+                      "type": "integer",
+                      "description": "Preço na moeda do comprador, em centavos"
+                    },
+                    "casas": {
+                      "type": "integer",
+                      "description": "Casas decimais de valorCentavos"
+                    },
+                    "expiraEm": {
+                      "type": "string",
+                      "description": "Fim da validade da cotação",
+                      "format": "date-time"
+                    }
+                  }
+                },
+                "example": {
+                  "token": "token_da_cotacao",
+                  "metodo": "SPEI",
+                  "moeda": "MXN",
+                  "valorCentavosBRL": 20000,
+                  "valorCentavos": 70515,
+                  "casas": 2,
+                  "expiraEm": "2026-12-23T15:58:25.783Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Método ou valor não aceito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "limite": {
+                      "type": "object",
+                      "properties": {
+                        "valorCentavos": {
+                          "type": "integer"
+                        },
+                        "moeda": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Valor mínimo para transferência em dólar: R$ 100,00",
+                  "code": "VALOR_ABAIXO_DO_MINIMO",
+                  "limite": {
+                    "valorCentavos": 10000,
+                    "moeda": "BRL"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Câmbio indisponível no momento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Cotação indisponível no momento. Tente de novo em instantes.",
+                  "code": "COTACAO_INDISPONIVEL"
                 }
               }
             }

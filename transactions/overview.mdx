@@ -10,6 +10,8 @@ Processe pagamentos de forma simples e segura com múltiplos métodos de pagamen
   **Importante:** Todos os valores na API são representados em **centavos**. 
   
   Exemplo: R$ 100,00 = `10000`
+
+  Vale também para as vendas em outras moedas: `amount` é sempre em centavos de real.
 </Note>
 
 ## Métodos de Pagamento Suportados
@@ -27,6 +29,9 @@ Processe pagamentos de forma simples e segura com múltiplos métodos de pagamen
   <Card title="Boleto" icon="file-text">
     Pagamento bancário tradicional
   </Card>
+  <Card title="Outras Moedas" icon="globe" href="/transactions/international">
+    SPEI e OXXO (México), transferência em dólar ou euro, USDT e USDC
+  </Card>
 </CardGroup>
 
 ## Status de Transação
@@ -35,7 +40,7 @@ As transações podem ter os seguintes status:
 
 | Status | Descrição | Quando Ocorre | Método de Pagamento |
 |--------|-----------|---------------|---------------------|
-| `PENDENTE` | Aguardando pagamento | Status inicial para PIX/Boleto, aguardando confirmação | PIX, Boleto |
+| `PENDENTE` | Aguardando pagamento | Status inicial para PIX, boleto e outras moedas, aguardando confirmação | PIX, Boleto, Outras moedas |
 | `EM_PROCESSAMENTO` | Processando pagamento | Cartão sendo processado pelo gateway | Cartão |
 | `PAGO` | Pagamento confirmado | Pagamento aprovado e confirmado | Todos |
 | `CANCELADO` | Transação cancelada | Cancelada antes do pagamento ou por expiração | Todos |
@@ -75,5 +80,6 @@ Todos os valores na API são representados em **centavos**. Por exemplo:
 ## Próximos Passos
 
 - [Criar uma transação](/transactions/create)
+- [Cobrar em outras moedas](/transactions/international)
 - [Buscar uma transação](/transactions/get)
 

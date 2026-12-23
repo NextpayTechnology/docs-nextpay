@@ -53,7 +53,7 @@ curl -X GET https://api.nextpagamentos.com.br/api/transactions/01a1271c-a9a6-721
 </ResponseField>
 
 <ResponseField name="amount" type="number">
-  Valor bruto em centavos
+  Valor bruto em centavos de real, inclusive nas vendas em outras moedas
 </ResponseField>
 
 <ResponseField name="netAmount" type="number">
@@ -69,7 +69,7 @@ curl -X GET https://api.nextpagamentos.com.br/api/transactions/01a1271c-a9a6-721
 </ResponseField>
 
 <ResponseField name="paymentMethod" type="string">
-  Método de pagamento. Valores possíveis: `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`, `PIX`, `TRANSFER`
+  Método de pagamento. Valores possíveis: `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`, `PIX`, `PIX_AUTOMATICO`, `TRANSFER`, `SPEI`, `OXXO`, `USD_TRANSFER`, `EUR_TRANSFER`, `USDT`, `USDC`
 </ResponseField>
 
 <ResponseField name="date" type="string">
@@ -136,6 +136,10 @@ curl -X GET https://api.nextpagamentos.com.br/api/transactions/01a1271c-a9a6-721
   Código do boleto (apenas para boleto)
 </ResponseField>
 
+<ResponseField name="international" type="object">
+  Valor na moeda do comprador e instruções de pagamento (apenas para [outras moedas](/transactions/international#o-que-mostrar-ao-comprador)). `null` nas vendas em reais
+</ResponseField>
+
 <ResponseField name="externalTransactionId" type="string">
   ID da transação no gateway de pagamento
 </ResponseField>
@@ -181,6 +185,7 @@ curl -X GET https://api.nextpagamentos.com.br/api/transactions/01a1271c-a9a6-721
   "cardLastFour": "1234",
   "cardBrand": "VISA",
   "boletoCode": null,
+  "international": null,
   "externalTransactionId": "ext_123456",
   "installments": 1,
   "shipping": {}

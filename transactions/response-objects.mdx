@@ -73,7 +73,7 @@ Retornado pelo endpoint `GET /api/transactions/{uuid}`:
 </ParamField>
 
 <ParamField body="paymentMethod" type="string" required>
-  Método de pagamento. Valores possíveis: `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`, `PIX`, `TRANSFER`
+  Método de pagamento. Valores possíveis: `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`, `PIX`, `PIX_AUTOMATICO`, `TRANSFER`, `SPEI`, `OXXO`, `USD_TRANSFER`, `EUR_TRANSFER`, `USDT`, `USDC`
 </ParamField>
 
 <ParamField body="date" type="string" required>
@@ -168,7 +168,7 @@ Retornado pelo endpoint `POST /api/sales`:
 </ParamField>
 
 <ParamField body="paymentMethod" type="string" required>
-  Método de pagamento escolhido. Valores possíveis: `PIX`, `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`
+  Método de pagamento escolhido. Valores possíveis: `PIX`, `PIX_AUTOMATICO`, `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`, `SPEI`, `OXXO`, `USD_TRANSFER`, `EUR_TRANSFER`, `USDT`, `USDC`
 </ParamField>
 
 <ParamField body="customer" type="object" required>
@@ -251,6 +251,22 @@ Retornado pelo endpoint `POST /api/sales`:
   Data de vencimento do boleto (ISO 8601)
 </ParamField>
 
+<ParamField body="payment.international" type="object">
+  Como pagar em outra moeda (apenas para `SPEI`, `OXXO`, `USD_TRANSFER`, `EUR_TRANSFER`, `USDT`, `USDC`). Os dados para pagar mudam com o método: veja [o que mostrar ao comprador](/transactions/international#o-que-mostrar-ao-comprador)
+</ParamField>
+
+<ParamField body="payment.international.currency" type="string">
+  Moeda da cobrança: `MXN`, `USD`, `EUR`, `USDT` ou `USDC`
+</ParamField>
+
+<ParamField body="payment.international.amountDecimal" type="string">
+  Valor exato que o comprador paga, com as casas decimais. Exemplo: `"705.15"`
+</ParamField>
+
+<ParamField body="payment.international.expiresAt" type="string">
+  Prazo para pagar (ISO 8601)
+</ParamField>
+
 <ParamField body="shipping" type="string">
   Informações de entrega em formato JSON string (apenas para produtos físicos). `null` para produtos digitais.
 </ParamField>
@@ -271,12 +287,12 @@ O campo `status` indica o estado atual da transação no sistema. Abaixo estão 
 
 **Quando ocorre:**
 - Transação criada e aguardando pagamento
-- Status inicial para pagamentos PIX e Boleto
+- Status inicial para pagamentos PIX, Boleto e em outras moedas
 - Cliente ainda não realizou o pagamento
 
 **O que significa:**
 - A transação foi criada com sucesso
-- O QR Code PIX ou código de barras do boleto foi gerado
+- O QR Code PIX, o código de barras do boleto ou as instruções de pagamento em outra moeda foram gerados
 - Aguardando confirmação do pagamento pelo banco/gateway
 
 **Próximos status possíveis:**
@@ -329,7 +345,7 @@ O campo `status` indica o estado atual da transação no sistema. Abaixo estão 
 **Quando ocorre:**
 - Transação cancelada antes do pagamento
 - Cancelamento manual pelo vendedor
-- Cancelamento automático por expiração (PIX/Boleto)
+- Cancelamento automático por expiração (PIX, Boleto e outras moedas)
 
 **O que significa:**
 - A transação não será processada
@@ -484,7 +500,7 @@ O campo `status` indica o estado atual da transação no sistema. Abaixo estão 
 
 ## Fluxo de Status Típico
 
-### Pagamento PIX/Boleto
+### Pagamento PIX, Boleto e outras moedas
 
 ```text
 PENDENTE → PAGO

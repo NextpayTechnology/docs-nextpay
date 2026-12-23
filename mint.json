@@ -51,6 +51,7 @@
         "transactions/overview",
         "transactions/response-objects",
         "transactions/create",
+        "transactions/international",
         "transactions/get",
         "transactions/webhooks"
       ]

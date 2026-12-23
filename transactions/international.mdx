@@ -1,0 +1,258 @@
+---
+title: "Pagamentos em Outras Moedas"
+description: "Cobre compradores de fora do Brasil em peso mexicano, dólar, euro, USDT ou USDC e receba em reais"
+icon: "globe"
+---
+
+O comprador paga na moeda dele e você recebe em reais. A venda é criada no mesmo endpoint das outras, [Criar Transação](/transactions/create): muda o `paymentMethod` e a resposta traz quanto o comprador paga, em qual moeda e para onde.
+
+<Note>
+  Estes métodos precisam estar liberados para a sua conta. Para pedir a liberação, fale com o [suporte](mailto:suporte@nextpagamentos.com.br).
+</Note>
+
+## Métodos disponíveis
+
+| `paymentMethod` | Moeda | Como o comprador paga | Prazo para pagar | Valor da venda |
+| --- | --- | --- | --- | --- |
+| `SPEI` | MXN | Transferência no México, para uma CLABE | 24 horas | R$ 5,00 a R$ 10.000,00 |
+| `OXXO` | MXN | Dinheiro, numa loja OXXO no México | 12 dias | R$ 5,00 a R$ 2.500,00 |
+| `USD_TRANSFER` | USD | Transferência em dólar, para uma conta nos Estados Unidos | 24 horas | R$ 100,00 a R$ 10.000,00 |
+| `EUR_TRANSFER` | EUR | Transferência em euro, para um IBAN | 24 horas | R$ 100,00 a R$ 10.000,00 |
+| `USDT` | USDT | Depósito em USDT, na rede TRON | 60 minutos | R$ 25,00 a R$ 10.000,00 |
+| `USDC` | USDC | Depósito em USDC, na rede SOLANA | 60 minutos | R$ 25,00 a R$ 10.000,00 |
+
+Os limites podem mudar. Quando o valor está fora deles, a resposta de erro traz o limite em vigor no campo `limit`.
+
+## Como funciona
+
+<Steps>
+  <Step title="Envie o valor em reais">
+    `amount` e `items[].unitPrice` continuam em **centavos de real**, como em qualquer venda. A conversão é feita pela NextPay.
+  </Step>
+  <Step title="Mostre as instruções ao comprador">
+    A resposta traz `sale.payment.international`, com o valor exato na moeda do comprador, os dados para pagar e o prazo.
+  </Step>
+  <Step title="Receba a confirmação">
+    Quando o pagamento é confirmado, a venda passa para `PAGO` e você recebe o [webhook](/transactions/webhooks) de sempre, com `amount` em centavos de real.
+  </Step>
+</Steps>
+
+## Criar a venda
+
+```bash cURL
+curl -X POST https://api.nextpagamentos.com.br/api/sales \
+  -H "X-Api-Public-Key: sua_chave_publica_aqui" \
+  -H "X-Api-Private-Key: sua_chave_privada_aqui" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 20000,
+    "paymentMethod": "SPEI",
+    "customer": {
+      "name": "María López",
+      "email": "maria.lopez@example.com"
+    },
+    "items": [
+      {
+        "title": "Curso de Fotografía",
+        "unitPrice": 20000,
+        "quantity": 1,
+        "tangible": false
+      }
+    ],
+    "postbackUrl": "https://seupostbackurl.com.br/webhook/transacao"
+  }'
+```
+
+O que muda em relação a uma venda em reais:
+
+- **Documento é opcional.** `customer.document` só aceita CPF ou CNPJ; se o comprador não tem, não envie o campo.
+- **Telefone é ignorado.** Você pode enviar `customer.phone`, mas ele não é guardado nestas vendas.
+- **Pagamento único.** Não há parcelamento, cartão nem assinatura.
+- **Produto digital.** O endereço de entrega (`shipping`) só aceita endereços do Brasil, então use estes métodos com `tangible: false`.
+
+## O que mostrar ao comprador
+
+`sale.payment.international` sempre traz estes três campos:
+
+<ResponseField name="currency" type="string">
+  Moeda da cobrança: `MXN`, `USD`, `EUR`, `USDT` ou `USDC`
+</ResponseField>
+
+<ResponseField name="amountDecimal" type="string">
+  Valor que o comprador paga, já com as casas decimais. Exemplo: `"705.15"` são 705,15 pesos. Mostre o valor como veio, sem arredondar
+</ResponseField>
+
+<ResponseField name="expiresAt" type="string">
+  Prazo para pagar (ISO 8601)
+</ResponseField>
+
+Os demais dependem do método:
+
+<Tabs>
+  <Tab title="SPEI">
+    ```json
+    {
+      "currency": "MXN",
+      "amountDecimal": "705.15",
+      "expiresAt": "2026-12-24T15:48:23.932Z",
+      "clabe": "646180157000000004",
+      "bank": "STP",
+      "beneficiary": "Nome do titular da conta",
+      "reference": "REF123456"
+    }
+    ```
+
+    `clabe` é a conta de 18 dígitos para onde o comprador transfere. `bank`, `beneficiary` e `reference` podem vir `null`.
+  </Tab>
+  <Tab title="OXXO">
+    ```json
+    {
+      "currency": "MXN",
+      "amountDecimal": "720.00",
+      "expiresAt": "2027-01-04T15:48:24.193Z",
+      "reference": "93000262345678",
+      "barcode": "4000004000000007093000262345678"
+    }
+    ```
+
+    O comprador mostra a `reference` no caixa e paga em dinheiro. `barcode` traz os dígitos para você desenhar o código de barras; quando vem `null`, a `reference` basta.
+  </Tab>
+  <Tab title="Dólar">
+    ```json
+    {
+      "currency": "USD",
+      "amountDecimal": "38.12",
+      "expiresAt": "2026-12-24T15:48:24.628Z",
+      "bank": "Nome do banco",
+      "beneficiary": "Nome do titular da conta",
+      "swift": "ABCDUS33",
+      "accountNumber": "1234567890",
+      "routingNumber": "021000021"
+    }
+    ```
+
+    O banco do comprador pede o `beneficiary` junto com a conta (`accountNumber`) e o código ABA (`routingNumber`). Mostre todos.
+  </Tab>
+  <Tab title="Euro">
+    ```json
+    {
+      "currency": "EUR",
+      "amountDecimal": "36.49",
+      "expiresAt": "2026-12-24T15:48:25.099Z",
+      "bank": "Nome do banco",
+      "beneficiary": "Nome do titular da conta",
+      "swift": "ABCDDEFF",
+      "iban": "DE89370400440532013000"
+    }
+    ```
+
+    O banco do comprador pode conferir se o `beneficiary` é o titular do IBAN. Mostre o nome como veio.
+  </Tab>
+  <Tab title="USDT e USDC">
+    ```json
+    {
+      "currency": "USDT",
+      "amountDecimal": "37.731234",
+      "expiresAt": "2026-12-23T16:48:25.372Z",
+      "address": "endereco_de_deposito",
+      "network": "TRON",
+      "token": "USDT"
+    }
+    ```
+
+    O valor tem 6 casas decimais porque são elas que ligam o depósito à venda. Mostre todas.
+  </Tab>
+</Tabs>
+
+<Warning>
+  **O comprador precisa enviar o valor exato.** Um valor menor não aprova a venda. Nas transferências, a tarifa do banco é paga pelo comprador e não pode ser descontada do valor. Em USDT e USDC, um depósito em outra rede se perde: avise que a rede é a de `network`.
+</Warning>
+
+A consulta em [Buscar Transação](/transactions/get) devolve os mesmos dados no campo `international`. Serve para montar a tela de pagamento de novo sem criar outra venda.
+
+## Mostrar o preço antes de criar a venda
+
+Sem cotação, a venda usa o câmbio do momento em que é criada. Para o comprador ver o preço na moeda dele antes de confirmar, peça uma cotação e envie o `token` dela na venda: o valor cobrado será o que ele viu.
+
+```bash Pedir a cotação
+curl -X POST https://api.nextpagamentos.com.br/api/public/cambio/cotacao \
+  -H "Content-Type: application/json" \
+  -d '{
+    "metodo": "SPEI",
+    "valorCentavosBRL": 20000
+  }'
+```
+
+```json Resposta (200 OK)
+{
+  "token": "token_da_cotacao",
+  "metodo": "SPEI",
+  "moeda": "MXN",
+  "valorCentavosBRL": 20000,
+  "valorCentavos": 70515,
+  "casas": 2,
+  "expiraEm": "2026-12-23T15:58:25.783Z"
+}
+```
+
+`valorCentavos` é o preço na moeda do comprador, em centavos: `70515` são 705,15 pesos. Depois, crie a venda com o mesmo método, o mesmo valor em reais e o token no campo `cotacao`:
+
+```json
+{
+  "amount": 20000,
+  "paymentMethod": "SPEI",
+  "cotacao": "token_da_cotacao",
+  "customer": {
+    "name": "María López",
+    "email": "maria.lopez@example.com"
+  },
+  "items": [
+    {
+      "title": "Curso de Fotografía",
+      "unitPrice": 20000,
+      "quantity": 1,
+      "tangible": false
+    }
+  ]
+}
+```
+
+<Info>
+  A cotação vale **10 minutos**. Este endpoint não pede chave de API e aceita até 100 requisições por minuto por IP. Se a cotação vencer, peça outra e mostre o novo preço ao comprador.
+</Info>
+
+Em `USDT` e `USDC`, o valor final pode ficar menos de 1 centavo acima do cotado, por causa das casas que identificam o depósito. O valor a pagar é sempre o de `amountDecimal`.
+
+## Status e notificações
+
+| Situação | Status da venda | Evento do webhook |
+| --- | --- | --- |
+| Cobrança criada, aguardando pagamento | `PENDENTE` | `sale.pending` |
+| Pagamento confirmado | `PAGO` | `sale.paid` |
+| Prazo venceu sem pagamento | `CANCELADO` | `sale.canceled` |
+
+Em webhooks e postbacks, `paymentMethod` traz o método usado (por exemplo, `SPEI`) e `amount` continua em **centavos de real**.
+
+## Erros
+
+Os erros destes métodos trazem um `code`:
+
+```json 400 Bad Request
+{
+  "message": "Valor mínimo para transferência em dólar: R$ 100,00",
+  "code": "VALOR_ABAIXO_DO_MINIMO",
+  "limit": {
+    "amount": 10000,
+    "currency": "BRL"
+  }
+}
+```
+
+| HTTP | `code` | O que fazer |
+| --- | --- | --- |
+| `400` | `VALOR_ABAIXO_DO_MINIMO`, `VALOR_ACIMA_DO_MAXIMO` | Ofereça outro método. `limit` traz o limite, em centavos da moeda indicada em `currency` |
+| `400` | `METODO_SEM_TAXA`, `METODO_DESLIGADO` | O método não está disponível para a sua conta. Fale com o suporte |
+| `400` | `COTACAO_INVALIDA` | Confira o `token` enviado em `cotacao` ou peça uma nova cotação |
+| `409` | `COTACAO_EXPIRADA` | Peça uma nova cotação e mostre o novo preço ao comprador |
+| `409` | `COTACAO_DIVERGENTE` | A cotação é de outro valor ou de outro método. Peça uma nova |
+| `503` | `COTACAO_INDISPONIVEL`, `SEM_ADQUIRENTE` | O câmbio está fora do ar no momento. Tente de novo em instantes ou ofereça outro método |

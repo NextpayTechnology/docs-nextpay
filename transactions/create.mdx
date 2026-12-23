@@ -5,7 +5,7 @@ api: "POST https://api.nextpagamentos.com.br/api/sales"
 playground: true
 ---
 
-Crie uma nova transação (venda) na plataforma. Você pode processar pagamentos via PIX, Cartão de Crédito, Cartão de Débito ou Boleto.
+Crie uma nova transação (venda) na plataforma. Você pode processar pagamentos via PIX, Cartão de Crédito, Cartão de Débito, Boleto ou [em outras moedas](/transactions/international).
 
 <Endpoint method="post" url="/api/sales" />
 
@@ -24,11 +24,15 @@ Este endpoint requer autenticação via API Keys:
 ## Parâmetros do Body
 
 <ParamField body="amount" type="integer" required>
-  Valor da transação em centavos (ex: 10000 = R\$ 100,00)
+  Valor da transação em centavos (ex: 10000 = R\$ 100,00). Sempre em reais, inclusive nas vendas em outras moedas
 </ParamField>
 
 <ParamField body="paymentMethod" type="string" required>
-  Método de pagamento. Valores possíveis: `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`, `PIX`, `PIX_AUTOMATICO`, `TRANSFER`
+  Método de pagamento. Valores possíveis: `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`, `PIX`, `PIX_AUTOMATICO`, `TRANSFER` e, para [cobrar em outra moeda](/transactions/international), `SPEI`, `OXXO`, `USD_TRANSFER`, `EUR_TRANSFER`, `USDT`, `USDC`
+</ParamField>
+
+<ParamField body="cotacao" type="string">
+  Token de uma [cotação](/transactions/international#mostrar-o-preço-antes-de-criar-a-venda), para cobrar o preço que o comprador já viu. Só nos métodos em outra moeda; sem ele, a venda usa o câmbio do momento
 </ParamField>
 
 <ParamField body="customer" type="object" required>
@@ -44,7 +48,7 @@ Este endpoint requer autenticação via API Keys:
 </ParamField>
 
 <ParamField body="customer.document" type="object">
-  Documento do cliente (CPF ou CNPJ)
+  Documento do cliente (CPF ou CNPJ). Opcional nos métodos em outra moeda
 </ParamField>
 
 <ParamField body="customer.document.type" type="string">
@@ -56,7 +60,7 @@ Este endpoint requer autenticação via API Keys:
 </ParamField>
 
 <ParamField body="customer.phone" type="string">
-  Telefone do cliente no formato 11999999999 (sem caracteres especiais)
+  Telefone do cliente no formato 11999999999 (sem caracteres especiais). Ignorado nos métodos em outra moeda
 </ParamField>
 
 <ParamField body="pixAutomatico" type="object">
@@ -503,6 +507,40 @@ Este endpoint requer autenticação via API Keys:
 }
 ```
 
+```json Success - SPEI Pendente (201 Created)
+{
+  "message": "Venda criada com sucesso",
+  "sale": {
+    "uuid": "01a4b7e2-5c19-7d30-9a46-7f2e8b0c6d13",
+    "amount": "20000",
+    "status": "PENDENTE",
+    "paymentMethod": "SPEI",
+    "customer": {
+      "name": "María López",
+      "email": "maria.lopez@example.com",
+      "document": null,
+      "phone": null
+    },
+    "payment": {
+      "method": "SPEI",
+      "installments": null,
+      "international": {
+        "currency": "MXN",
+        "amountDecimal": "705.15",
+        "expiresAt": "2026-12-24T15:48:23.932Z",
+        "clabe": "646180157000000004",
+        "bank": "STP",
+        "beneficiary": "Nome do titular da conta",
+        "reference": "REF123456"
+      }
+    },
+    "shipping": null,
+    "createdAt": "2026-12-23T15:48:23.932Z",
+    "subscription": null
+  }
+}
+```
+
 </ResponseExample>
 
 <RequestExample>
@@ -796,6 +834,30 @@ curl -v -X POST "https://api.nextpagamentos.com.br/api/sales" \
   }'
 ```
 
+```bash Outra moeda - SPEI (México)
+curl -X POST https://api.nextpagamentos.com.br/api/sales \
+  -H "X-Api-Public-Key: sua_chave_publica_aqui" \
+  -H "X-Api-Private-Key: sua_chave_privada_aqui" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 20000,
+    "paymentMethod": "SPEI",
+    "customer": {
+      "name": "María López",
+      "email": "maria.lopez@example.com"
+    },
+    "items": [
+      {
+        "title": "Curso de Fotografía",
+        "unitPrice": 20000,
+        "quantity": 1,
+        "tangible": false
+      }
+    ],
+    "postbackUrl": "https://seupostbackurl.com.br/webhook/transacao"
+  }'
+```
+
 </RequestExample>
 
 ## Códigos de Erro
@@ -833,6 +895,13 @@ curl -v -X POST "https://api.nextpagamentos.com.br/api/sales" \
 }
 ```
 
+```json 409 Cotação Expirada
+{
+  "message": "A cotação expirou. Confira o novo valor antes de pagar.",
+  "code": "COTACAO_EXPIRADA"
+}
+```
+
 ```json 500 Internal Server Error
 {
   "message": "Erro ao criar venda",
@@ -851,5 +920,7 @@ curl -v -X POST "https://api.nextpagamentos.com.br/api/sales" \
 | `400`  | Dados inválidos ou campos obrigatórios faltando      |
 | `401`  | Não autorizado - Chaves de API inválidas ou ausentes |
 | `403`  | Venda bloqueada por conter produtos proibidos        |
+| `409`  | Cotação vencida ou de outro valor ([outras moedas](/transactions/international#erros)) |
 | `422`  | Erro de validação (ex: valor mínimo não atingido)    |
 | `500`  | Erro interno do servidor                             |
+| `503`  | Câmbio indisponível no momento ([outras moedas](/transactions/international#erros)) |

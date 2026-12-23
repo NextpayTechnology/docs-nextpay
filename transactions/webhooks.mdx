@@ -52,7 +52,7 @@ que seu servidor decide o que fazer.
 
 | Evento | Disparado quando |
 | --- | --- |
-| `sale.pending` | PIX ou boleto gerado, aguardando pagamento |
+| `sale.pending` | Cobrança gerada (PIX, boleto ou outra moeda), aguardando pagamento |
 | `sale.paid` | Pagamento confirmado — hora de liberar o produto |
 | `sale.refused` | A adquirente negou a cobrança |
 | `sale.canceled` | Cancelada antes de ser paga |
@@ -218,7 +218,7 @@ O webhook permanente envia um payload com os seguintes campos:
 </ParamField>
 
 <ParamField body="amount" type="string" required>
-  Valor da transação em centavos (formato string)
+  Valor da transação em centavos de real (formato string), inclusive nas vendas em outras moedas
 </ParamField>
 
 <ParamField body="date" type="string" required>
@@ -230,7 +230,7 @@ O webhook permanente envia um payload com os seguintes campos:
 </ParamField>
 
 <ParamField body="paymentMethod" type="string" required>
-  Método de pagamento. Valores possíveis: `PIX`, `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`
+  Método de pagamento. Valores possíveis: `PIX`, `PIX_AUTOMATICO`, `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`, `SPEI`, `OXXO`, `USD_TRANSFER`, `EUR_TRANSFER`, `USDT`, `USDC`
 </ParamField>
 
 <ParamField body="customerDocument" type="string">
@@ -482,7 +482,7 @@ O postback por transação envia um payload com os seguintes campos:
 </ParamField>
 
 <ParamField body="amount" type="string" required>
-  Valor da transação em centavos (formato string)
+  Valor da transação em centavos de real (formato string), inclusive nas vendas em outras moedas
 </ParamField>
 
 <ParamField body="date" type="string" required>
@@ -494,7 +494,7 @@ O postback por transação envia um payload com os seguintes campos:
 </ParamField>
 
 <ParamField body="paymentMethod" type="string" required>
-  Método de pagamento. Valores possíveis: `PIX`, `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`
+  Método de pagamento. Valores possíveis: `PIX`, `PIX_AUTOMATICO`, `CREDIT_CARD`, `DEBIT_CARD`, `BOLETO`, `SPEI`, `OXXO`, `USD_TRANSFER`, `EUR_TRANSFER`, `USDT`, `USDC`
 </ParamField>
 
 <ParamField body="customerDocument" type="string">
@@ -577,7 +577,7 @@ na criação da venda**. Você só recebe os eventos que marcou no painel.
 <Info>
   A venda notifica logo após a criação, sem depender do aviso da adquirente:
 
-  - PIX ou boleto recém-criado gera `sale.pending`
+  - PIX, boleto ou cobrança em outra moeda recém-criada gera `sale.pending`
   - Cartão aprovado gera `sale.paid`, e cartão recusado gera `sale.refused`
   - Cartão em autenticação 3DS (`EM_PROCESSAMENTO`) gera `sale.pending`
 
