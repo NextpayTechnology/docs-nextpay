@@ -60,9 +60,11 @@
                 "type": "string",
                 "enum": [
                   "cpf",
-                  "cnpj"
+                  "cnpj",
+                  "curp",
+                  "rfc"
                 ],
-                "description": "Tipo do documento"
+                "description": "Tipo do documento. curp e rfc (México) só nos métodos em outra moeda"
               },
               "number": {
                 "type": "string",

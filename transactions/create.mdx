@@ -49,15 +49,15 @@ Este endpoint requer autenticação via API Keys:
 </ParamField>
 
 <ParamField body="customer.document" type="object">
-  Documento do cliente (CPF ou CNPJ). Opcional nos métodos em outra moeda
+  Documento do cliente (CPF ou CNPJ). Nos métodos em outra moeda é opcional, e aceita também os do México (CURP ou RFC)
 </ParamField>
 
 <ParamField body="customer.document.type" type="string">
-  Tipo do documento: `cpf` ou `cnpj`
+  Tipo do documento: `cpf`, `cnpj`, `curp` ou `rfc`. Os dois últimos só valem nos [métodos em outra moeda](/transactions/international)
 </ParamField>
 
 <ParamField body="customer.document.number" type="string">
-  Número do documento
+  Número do documento, com ou sem pontuação. CURP tem 18 letras e números (`PEPJ800101HDFRRL09`); RFC tem 12 ou 13 (`PEPJ800101AB1`)
 </ParamField>
 
 <ParamField body="customer.phone" type="string">

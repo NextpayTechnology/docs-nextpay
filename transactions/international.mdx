@@ -66,7 +66,7 @@ curl -X POST https://api.nextpagamentos.com.br/api/sales \
 
 O que muda em relação a uma venda em reais:
 
-- **Documento não é exigido em nenhum destes métodos.** `customer.document` só aceita CPF ou CNPJ; se o comprador não tem, não envie o campo.
+- **Documento não é exigido em nenhum destes métodos.** Se o comprador é do México, você pode enviar a CURP ou o RFC dele em `customer.document`. Se ele não tem documento, não envie o campo.
 - **Telefone é opcional e leva o código do país.** Envie `customer.phone` como `+525512345678`. Sem o `+` e o código, a venda é criada, mas o telefone não é guardado.
 - **Pagamento único.** Não há parcelamento, cartão nem assinatura.
 - **Produto digital.** O endereço de entrega (`shipping`) só aceita endereços do Brasil, então use estes métodos com `tangible: false`.
@@ -75,9 +75,24 @@ O que muda em relação a uma venda em reais:
 
 | `paymentMethod` | `name` | `email` | `phone` | `document` |
 | --- | --- | --- | --- | --- |
-| `SPEI`, `OXXO` | Obrigatório | Obrigatório | Opcional, com `+52` | Não é exigido |
+| `SPEI`, `OXXO` | Obrigatório | Obrigatório | Opcional, com `+52` | Opcional: `curp` ou `rfc` |
 | `USD_TRANSFER`, `EUR_TRANSFER` | Obrigatório: o nome de quem vai transferir | Obrigatório | Opcional, com o código do país | Não é exigido |
 | `USDT`, `USDC` | Obrigatório | Obrigatório | Opcional, com o código do país | Não é exigido |
+
+### Documento do México
+
+```json
+"document": { "type": "curp", "number": "PEPJ800101HDFRRL09" }
+```
+
+| `type` | O que é | Formato |
+| --- | --- | --- |
+| `curp` | Registro de pessoa | 18 letras e números, como `PEPJ800101HDFRRL09` |
+| `rfc` | Registro fiscal, de pessoa ou empresa | 13 (pessoa) ou 12 (empresa) letras e números, como `PEPJ800101AB1` |
+
+- A pontuação e as minúsculas são corrigidas. Documento fora do formato recebe `400`, com o motivo.
+- O RFC genérico (`XAXX010101000` ou `XEXX010101000`) é aceito, mas não é guardado, porque não identifica o comprador.
+- `curp` e `rfc` só valem nestes métodos. No Pix, no cartão e no boleto, envie CPF ou CNPJ.
 
 ## O que mostrar ao comprador
 
