@@ -72,7 +72,7 @@
           },
           "phone": {
             "type": "string",
-            "description": "Telefone no formato 11999999999"
+            "description": "Brasileiro: DDD e número, 11999999999. De outro país: com + e o código do país, +351912345678"
           }
         }
       },

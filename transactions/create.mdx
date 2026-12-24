@@ -61,7 +61,7 @@ Este endpoint requer autenticação via API Keys:
 </ParamField>
 
 <ParamField body="customer.phone" type="string">
-  Telefone do cliente no formato 11999999999 (sem caracteres especiais). Ignorado nos métodos em outra moeda
+  Telefone do cliente. Brasileiro: DDD e número, `11999999999`. De outro país: com `+` e o código do país, `+351912345678`. Nos métodos em outra moeda, envie sempre com o código do país
 </ParamField>
 
 <ParamField body="pixAutomatico" type="object">
