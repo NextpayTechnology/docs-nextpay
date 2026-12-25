@@ -149,28 +149,34 @@
         "type": "object",
         "properties": {
           "street": {
-            "type": "string"
+            "type": "string",
+            "description": "Rua. Fora do Brasil, a rua com o número."
           },
           "streetNumber": {
-            "type": "string"
+            "type": "string",
+            "description": "Número. Obrigatório no Brasil; fora dele, pode vir dentro de street."
           },
           "complement": {
             "type": "string"
           },
           "zipCode": {
-            "type": "string"
+            "type": "string",
+            "description": "CEP com 8 dígitos no Brasil; fora dele, o código postal no formato do país."
           },
           "neighborhood": {
-            "type": "string"
+            "type": "string",
+            "description": "Bairro. Obrigatório no Brasil e no México (colonia)."
           },
           "city": {
             "type": "string"
           },
           "state": {
-            "type": "string"
+            "type": "string",
+            "description": "UF com 2 letras no Brasil. Obrigatório também em US, MX, CA e AU."
           },
           "country": {
-            "type": "string"
+            "type": "string",
+            "description": "País com 2 letras (br, mx, us). Define as regras dos outros campos. Padrão: br."
           }
         }
       },

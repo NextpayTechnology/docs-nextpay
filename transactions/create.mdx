@@ -220,15 +220,15 @@ Este endpoint requer autenticação via API Keys:
 </ParamField>
 
 <ParamField body="shipping" type="object">
-  Informações de entrega (obrigatório quando há itens físicos com `tangible: true`)
+  Informações de entrega (obrigatório quando há itens físicos com `tangible: true`). O endereço pode ser de qualquer país: `shipping.country` define as regras dos outros campos. Veja [entrega fora do Brasil](/transactions/international#entrega-fora-do-brasil).
 </ParamField>
 
 <ParamField body="shipping.street" type="string">
-  Rua
+  Rua. Fora do Brasil, a rua com o número: `350 5th Ave`
 </ParamField>
 
 <ParamField body="shipping.streetNumber" type="string">
-  Número
+  Número. Obrigatório no Brasil; fora dele, pode vir dentro de `street`
 </ParamField>
 
 <ParamField body="shipping.complement" type="string">
@@ -236,11 +236,11 @@ Este endpoint requer autenticação via API Keys:
 </ParamField>
 
 <ParamField body="shipping.zipCode" type="string">
-  CEP
+  CEP, com 8 dígitos. Fora do Brasil, o código postal no formato do país
 </ParamField>
 
 <ParamField body="shipping.neighborhood" type="string">
-  Bairro
+  Bairro. Obrigatório no Brasil e no México (colonia)
 </ParamField>
 
 <ParamField body="shipping.city" type="string">
@@ -248,11 +248,11 @@ Este endpoint requer autenticação via API Keys:
 </ParamField>
 
 <ParamField body="shipping.state" type="string">
-  Estado (2 dígitos em maiúscula, ex: SP)
+  Estado. No Brasil, a UF com 2 letras (ex: SP). Obrigatório também em US, MX, CA e AU
 </ParamField>
 
 <ParamField body="shipping.country" type="string">
-  País (2 dígitos, ex: br)
+  País, com 2 letras (ex: `br`, `mx`, `us`). Padrão: `br`
 </ParamField>
 
 <ParamField body="installments" type="object">
